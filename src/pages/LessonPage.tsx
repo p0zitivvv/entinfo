@@ -48,9 +48,8 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
   const [noteSaved, setNoteSaved] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
 
-  // Term explanation mode: formal definition vs simple words
-  const [conceptMode, setConceptMode] = useState<'definition' | 'simple'>('definition');
-  const [termModeOverrides, setTermModeOverrides] = useState<Record<number, 'definition' | 'simple'>>({});
+  // Term explanation mode: show both by default, or filter to formal/simple
+  const [conceptMode, setConceptMode] = useState<'both' | 'definition' | 'simple'>('both');
 
   // Quick inline check state
   const [selected, setSelected] = useState<Record<string, string>>({});
@@ -59,7 +58,6 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
   useEffect(() => {
     setLoading(true);
     setError('');
-    setTermModeOverrides({});
     apiRequest<LessonResponse>(`/curriculum/topics/${slug}`)
       .then((res) => {
         setData(res);
@@ -231,97 +229,79 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
                     2. Основные понятия
                   </h2>
                   <p className="text-[11px] text-muted">
-                    Нажми на любой термин или переключатель справа, чтобы сменить режим.
+                    Сначала строгое определение из учебника, ниже — объяснение простыми словами.
                   </p>
                 </div>
 
                 <div
                   className="inline-flex rounded-full border border-line bg-surface-2 p-1 self-start sm:self-auto"
                   role="tablist"
-                  aria-label="Режим объяснения терминов"
+                  aria-label="Режим отображения терминов"
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={conceptMode === 'definition'}
-                    onClick={() => {
-                      setConceptMode('definition');
-                      setTermModeOverrides({});
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                      conceptMode === 'definition'
-                        ? 'bg-accent text-[#06180d] font-semibold shadow-sm'
-                        : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    По определению
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={conceptMode === 'simple'}
-                    onClick={() => {
-                      setConceptMode('simple');
-                      setTermModeOverrides({});
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                      conceptMode === 'simple'
-                        ? 'bg-accent text-[#06180d] font-semibold shadow-sm'
-                        : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    Простыми словами
-                  </button>
+                  {(
+                    [
+                      { id: 'both', label: 'Оба' },
+                      { id: 'definition', label: 'Определение' },
+                      { id: 'simple', label: 'Просто' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={conceptMode === tab.id}
+                      onClick={() => setConceptMode(tab.id)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+                        conceptMode === tab.id
+                          ? 'bg-accent text-[#06180d] font-semibold shadow-sm'
+                          : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {lesson.key_concepts.map((kc, idx) => {
-                  const activeMode = termModeOverrides[idx] ?? conceptMode;
-                  const isSimple = activeMode === 'simple';
                   const hasSimple = Boolean(kc.simple && kc.simple.trim().length > 0);
-                  const shownText = isSimple && hasSimple ? kc.simple! : kc.definition;
+                  const showDef = conceptMode === 'both' || conceptMode === 'definition';
+                  const showSimple = (conceptMode === 'both' || conceptMode === 'simple') && hasSimple;
 
                   return (
-                    <button
+                    <div
                       key={idx}
-                      type="button"
-                      onClick={() =>
-                        setTermModeOverrides((prev) => ({
-                          ...prev,
-                          [idx]: activeMode === 'definition' ? 'simple' : 'definition',
-                        }))
-                      }
-                      className={`group rounded-xl border p-4 text-left space-y-2 transition-all ${
-                        isSimple
-                          ? 'border-accent/40 bg-accent/5 hover:border-accent/70'
-                          : 'border-line bg-surface-2/60 hover:border-accent/40'
-                      }`}
+                      className="rounded-xl border border-line bg-surface-2/50 p-4 space-y-3"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="text-sm font-semibold text-accent leading-snug">
-                          {kc.term}
+                      <div className="text-sm sm:text-[15px] font-semibold text-ink leading-snug">
+                        {kc.term}
+                      </div>
+
+                      {showDef && (
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                            По определению
+                          </div>
+                          <RichText
+                            text={kc.definition}
+                            className="text-xs sm:text-[13px] leading-relaxed text-ink/90 space-y-1"
+                          />
                         </div>
-                        <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold border transition-colors ${
-                            isSimple
-                              ? 'border-accent/30 bg-accent/15 text-accent'
-                              : 'border-line bg-surface text-muted group-hover:text-ink'
-                          }`}
-                        >
-                          {isSimple ? 'Просто' : 'Термин'}
-                        </span>
-                      </div>
-                      <RichText
-                        text={shownText}
-                        className="text-xs sm:text-[13px] leading-relaxed text-ink/90 space-y-1"
-                      />
-                      <div className="text-[10px] text-muted pt-0.5">
-                        {isSimple
-                          ? 'Нажми, чтобы показать строгое определение'
-                          : 'Нажми, чтобы объяснить простыми словами'}
-                      </div>
-                    </button>
+                      )}
+
+                      {showSimple && (
+                        <div className="rounded-lg border border-accent/25 bg-accent/10 p-3 space-y-1">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+                            Простыми словами
+                          </div>
+                          <RichText
+                            text={kc.simple!}
+                            className="text-xs sm:text-[13px] leading-relaxed text-ink space-y-1"
+                          />
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
