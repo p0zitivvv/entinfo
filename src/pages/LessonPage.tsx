@@ -258,7 +258,7 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
               (explanationMode === 'both' || explanationMode === 'definition') && (
                 <div className="rounded-xl border border-line bg-surface-2/60 p-4 sm:p-5 space-y-2.5">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-                    По определению (как в учебнике)
+                    Определение
                   </div>
                   <RichText text={lesson.formal_explanation} />
                 </div>
