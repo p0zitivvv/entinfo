@@ -48,7 +48,8 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
   const [noteSaved, setNoteSaved] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
 
-  // Term explanation mode: show both by default, or filter to formal/simple
+  // Section 1 & Section 2 display mode: show both by default, or filter
+  const [explanationMode, setExplanationMode] = useState<'both' | 'definition' | 'simple'>('both');
   const [conceptMode, setConceptMode] = useState<'both' | 'definition' | 'simple'>('both');
 
   // Quick inline check state
@@ -210,13 +211,67 @@ export const LessonPage: React.FC<LessonPageProps> = ({ slug, user, dark, onBack
             </section>
           )}
 
-          {/* 1. Simple Explanation */}
+          {/* 1. Explanation: Formal Definition + Simple Words */}
           <section className="card p-5 sm:p-6 space-y-4">
-            <h2 className="text-base sm:text-lg font-semibold text-ink flex items-center gap-2.5">
-              <span className="h-4 w-1 rounded-full bg-accent" />
-              1. Простое объяснение
-            </h2>
-            <RichText text={lesson.simple_explanation} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h2 className="text-base sm:text-lg font-semibold text-ink flex items-center gap-2.5">
+                  <span className="h-4 w-1 rounded-full bg-accent" />
+                  1. Объяснение темы
+                </h2>
+                <p className="text-[11px] text-muted">
+                  Сначала строгое определение как в учебнике, ниже — простое объяснение.
+                </p>
+              </div>
+
+              <div
+                className="inline-flex rounded-full border border-line bg-surface-2 p-1 self-start sm:self-auto"
+                role="tablist"
+                aria-label="Режим объяснения темы"
+              >
+                {(
+                  [
+                    { id: 'both', label: 'Оба' },
+                    { id: 'definition', label: 'Определение' },
+                    { id: 'simple', label: 'Просто' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={explanationMode === tab.id}
+                    onClick={() => setExplanationMode(tab.id)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+                      explanationMode === tab.id
+                        ? 'bg-accent text-[#06180d] font-semibold shadow-sm'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {lesson.formal_explanation &&
+              (explanationMode === 'both' || explanationMode === 'definition') && (
+                <div className="rounded-xl border border-line bg-surface-2/60 p-4 sm:p-5 space-y-2.5">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    По определению (как в учебнике)
+                  </div>
+                  <RichText text={lesson.formal_explanation} />
+                </div>
+              )}
+
+            {(explanationMode === 'both' || explanationMode === 'simple') && (
+              <div className="rounded-xl border border-accent/25 bg-accent/5 p-4 sm:p-5 space-y-2.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  Простыми словами
+                </div>
+                <RichText text={lesson.simple_explanation} />
+              </div>
+            )}
           </section>
 
           {/* 2. Key Concepts */}

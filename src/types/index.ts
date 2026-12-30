@@ -79,6 +79,7 @@ export interface LessonData {
   objectives?: string[];
   prerequisites?: string[];
   introduction?: string;
+  formal_explanation?: string;
   simple_explanation: string;
   key_concepts: Array<{ term: string; definition: string; simple?: string }>;
   examples: Array<{ title: string; steps: string[] }>;

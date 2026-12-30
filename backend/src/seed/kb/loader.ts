@@ -90,17 +90,18 @@ export function loadCompleteKnowledgeBase(): {
     const lessonId = newId();
     db.prepare(
       `INSERT INTO lessons (
-        id, topic_id, objectives, prerequisites, introduction, simple_explanation,
+        id, topic_id, objectives, prerequisites, introduction, formal_explanation, simple_explanation,
         key_concepts, examples, formulas_section, practical_cases, interesting_facts,
         common_mistakes, ent_walkthroughs, practice_tasks, summary, estimated_minutes,
         status, version, quality_score, generated_by, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PUBLISHED', 2, 98, 'educon+verified-web', ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PUBLISHED', 2, 98, 'educon+verified-web', ?, ?)`
     ).run(
       lessonId,
       topicId,
       JSON.stringify(item.objectives),
       JSON.stringify(item.prerequisites),
       item.introduction,
+      item.formalExplanation || '',
       item.simpleExplanation,
       JSON.stringify(item.keyConcepts),
       JSON.stringify(item.examples),

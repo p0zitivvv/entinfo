@@ -388,6 +388,7 @@ export default async function handler(
           objectives: t.objectives,
           prerequisites: t.prerequisites,
           introduction: t.introduction,
+          formal_explanation: t.formalExplanation || '',
           simple_explanation: t.simpleExplanation,
           key_concepts: t.keyConcepts,
           examples: t.examples,

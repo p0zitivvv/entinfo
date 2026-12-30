@@ -323,6 +323,7 @@ export function initDatabase(): void {
   safeAddColumn('lessons', 'objectives', `TEXT NOT NULL DEFAULT '[]'`);
   safeAddColumn('lessons', 'prerequisites', `TEXT NOT NULL DEFAULT '[]'`);
   safeAddColumn('lessons', 'introduction', `TEXT NOT NULL DEFAULT ''`);
+  safeAddColumn('lessons', 'formal_explanation', `TEXT NOT NULL DEFAULT ''`);
   safeAddColumn('lessons', 'practical_cases', `TEXT NOT NULL DEFAULT '[]'`);
   safeAddColumn('lessons', 'ent_walkthroughs', `TEXT NOT NULL DEFAULT '[]'`);
   safeAddColumn('lessons', 'practice_tasks', `TEXT NOT NULL DEFAULT '[]'`);

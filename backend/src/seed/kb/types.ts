@@ -36,6 +36,7 @@ export interface KbLessonTopic {
   objectives: string[];
   prerequisites: string[];
   introduction: string;
+  formalExplanation?: string;
   simpleExplanation: string;
   keyConcepts: Array<{ term: string; definition: string; simple?: string }>;
   formulas: Array<{
