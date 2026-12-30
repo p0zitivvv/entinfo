@@ -80,7 +80,7 @@ export interface LessonData {
   prerequisites?: string[];
   introduction?: string;
   simple_explanation: string;
-  key_concepts: Array<{ term: string; definition: string }>;
+  key_concepts: Array<{ term: string; definition: string; simple?: string }>;
   examples: Array<{ title: string; steps: string[] }>;
   formulas_section: Array<{ name: string; latex: string; explanation: string; example: string; mistake?: string }>;
   practical_cases?: Array<{ title: string; scenario: string; solution: string }>;
