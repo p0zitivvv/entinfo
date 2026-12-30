@@ -1,0 +1,19 @@
+{
+  "name": "INFO ENT — Информатика ЕНТ",
+  "short_name": "INFO ENT",
+  "description": "Интеллектуальная образовательная платформа для подготовки к ЕНТ по информатике",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "lang": "ru",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
