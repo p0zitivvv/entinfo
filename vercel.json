@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build:frontend",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/((?!api/|assets/|manifest.json|sw.js|icon.svg).*)", "destination": "/index.html" }
+  ]
+}
